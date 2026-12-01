@@ -1,6 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
 import java.io.PrintStream;
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -49,6 +50,12 @@ public class Game {
         lab.setExit("north", outside);
         lab.setExit("east", office);
         office.setExit("west", lab);
+
+        outside.addItem(new Item("map", "A map of the campus", 1));
+        theater.addItem(new Item("book", "A book about Java", 4));
+        pub.addItem(new Item("mug", "An empty ceramic mug", 2));
+        lab.addItem(new Item("toolbox", "A heavy box of tools", 7));
+        lab.addItem(new Item("cable", "A spare network cable", 2));
 
         return outside;
     }
@@ -122,6 +129,31 @@ public class Game {
 
         currentRoom = nextRoom;
         output.println(currentRoom.getLongDescription());
+    }
+
+    /**
+     * 显示当前位置、出口和物品。
+     *
+     * @param command 玩家输入的查看命令
+     */
+    void look(Command command) {
+        if (command.hasSecondWord()) {
+            output.println("Use 'look' without an argument.");
+            return;
+        }
+
+        output.println(currentRoom.getLongDescription());
+        output.println("Room items:");
+        printItems(currentRoom.getItems());
+    }
+
+    private void printItems(List<Item> items) {
+        if (items.isEmpty()) {
+            output.println("  (none)");
+        }
+        for (Item item : items) {
+            output.println("  " + item.details());
+        }
     }
 
     /**

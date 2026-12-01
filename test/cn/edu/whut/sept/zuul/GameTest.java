@@ -15,7 +15,7 @@ class GameTest {
         String output = play("help\nquit\n");
 
         assertTrue(output.contains("Your command words are:"));
-        assertTrue(output.contains("go  quit  help"));
+        assertTrue(output.contains("go  quit  help  look"));
     }
 
     @Test
@@ -38,6 +38,16 @@ class GameTest {
 
         assertTrue(output.contains("You are in a computing lab."));
         assertTrue(output.contains("Good bye."));
+    }
+
+    @Test
+    void lookDisplaysDescriptionExitsAndRoomItems() {
+        String output = play("go south\nlook\ngo east\nlook\nquit\n");
+
+        assertTrue(output.contains("You are in a computing lab.\nExits: north east"));
+        assertTrue(output.contains("toolbox (7): A heavy box of tools"));
+        assertTrue(output.contains("cable (2): A spare network cable"));
+        assertTrue(output.contains("You are in the computing admin office.\nExits: west\nRoom items:\n  (none)"));
     }
 
     private String play(String input) {
