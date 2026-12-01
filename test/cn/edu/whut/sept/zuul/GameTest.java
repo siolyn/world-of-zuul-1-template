@@ -1,11 +1,13 @@
 package cn.edu.whut.sept.zuul;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Scanner;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +17,7 @@ class GameTest {
         String output = play("help\nquit\n");
 
         assertTrue(output.contains("Your command words are:"));
-        assertTrue(output.contains("go  quit  help  look"));
+        assertTrue(output.contains("go  quit  help  look  back"));
     }
 
     @Test
@@ -48,6 +50,26 @@ class GameTest {
         assertTrue(output.contains("toolbox (7): A heavy box of tools"));
         assertTrue(output.contains("cable (2): A spare network cable"));
         assertTrue(output.contains("You are in the computing admin office.\nExits: west\nRoom items:\n  (none)"));
+    }
+
+    @Test
+    void backRetracesSuccessfulMovesWithoutRecordingFailedCommands() {
+        String output = play("back\ngo south\ngo east\ngo east\nback now\nback\nback\nback\nquit\n");
+        List<String> rooms = output.lines()
+                .filter(line -> line.contains("You are "))
+                .map(line -> line.replace("> ", ""))
+                .toList();
+
+        assertEquals(List.of(
+                "You are outside the main entrance of the university.",
+                "You are in a computing lab.",
+                "You are in the computing admin office.",
+                "You are in a computing lab.",
+                "You are outside the main entrance of the university."
+        ), rooms);
+        assertEquals(2, output.lines().filter(line -> line.contains("There are no rooms to go back to.")).count());
+        assertTrue(output.contains("There is no door!"));
+        assertTrue(output.contains("Use 'back' without an argument."));
     }
 
     private String play(String input) {

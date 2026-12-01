@@ -1,6 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
 import java.io.PrintStream;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Scanner;
 
@@ -14,6 +16,7 @@ public class Game {
     private final CommandWords commands = new CommandWords();
     private final Parser parser;
     private final PrintStream output;
+    private final Deque<Room> visited = new ArrayDeque<>();
     private Room currentRoom;
 
     /**
@@ -127,7 +130,30 @@ public class Game {
             return;
         }
 
+        visited.push(currentRoom);
         currentRoom = nextRoom;
+        output.println(currentRoom.getLongDescription());
+    }
+
+    /**
+     * 从移动历史中返回上一处房间。
+     *
+     * @param command 玩家输入的回退命令
+     */
+    void back(Command command) {
+        if (command.hasSecondWord()) {
+            output.println("Use 'back' without an argument.");
+            return;
+        }
+
+        Room previous = visited.poll();
+        if (previous == null) {
+            output.println("There are no rooms to go back to.");
+            return;
+        }
+
+        // 回退消费一条历史记录，不把离开的房间重新放回栈。
+        currentRoom = previous;
         output.println(currentRoom.getLongDescription());
     }
 
