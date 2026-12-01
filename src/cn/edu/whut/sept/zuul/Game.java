@@ -3,6 +3,7 @@ package cn.edu.whut.sept.zuul;
 import java.io.PrintStream;
 import java.util.List;
 import java.util.Scanner;
+import java.util.random.RandomGenerator;
 
 /**
  * 初始化 World of Zuul 的房间与游戏规则，并运行命令循环。
@@ -20,21 +21,22 @@ public class Game {
      * 创建从标准输入读取命令并向标准输出写入的游戏。
      */
     public Game() {
-        this(new Scanner(System.in), System.out);
+        this(new Scanner(System.in), System.out, RandomGenerator.getDefault());
     }
 
-    Game(Scanner input, PrintStream output) {
+    Game(Scanner input, PrintStream output, RandomGenerator random) {
         this.output = output;
         parser = new Parser(input, output, commands);
-        player = new Player("Adventurer", createRooms(), 10);
+        player = new Player("Adventurer", createRooms(random), 10);
     }
 
     /**
      * 创建五个房间并登记方向出口。
      *
+     * @param random 用于选择魔法饼干所在的房间
      * @return 玩家开局所在的校门房间
      */
-    private Room createRooms() {
+    private Room createRooms(RandomGenerator random) {
         Room outside = new Room("outside the main entrance of the university");
         Room theater = new Room("in a lecture theater");
         Room pub = new Room("in the campus pub");
@@ -56,6 +58,10 @@ public class Game {
         pub.addItem(new Item("mug", "An empty ceramic mug", 2));
         lab.addItem(new Item("toolbox", "A heavy box of tools", 7));
         lab.addItem(new Item("cable", "A spare network cable", 2));
+
+        List<Room> cookieRooms = List.of(pub, office, theater);
+        Room cookieRoom = cookieRooms.get(random.nextInt(cookieRooms.size()));
+        cookieRoom.addItem(new Item(Player.COOKIE_NAME, "A magic cookie that increases carrying capacity", 1));
 
         return outside;
     }
@@ -235,6 +241,24 @@ public class Game {
         output.printf("Carried items (total weight: %d/%d):%n",
                 player.getCarriedWeight(), player.getCapacity());
         printItems(player.getItems());
+    }
+
+    /**
+     * 吃掉随身携带的魔法饼干并显示新的负重上限。
+     *
+     * @param command 参数为 {@code cookie} 的命令
+     */
+    void eat(Command command) {
+        if (!Player.COOKIE_NAME.equals(command.getSecondWord())) {
+            output.println("Use 'eat cookie' to eat a magic cookie.");
+            return;
+        }
+        if (!player.eatCookie()) {
+            output.println("You are not carrying a cookie.");
+            return;
+        }
+
+        output.printf("You ate the magic cookie. Carrying capacity: %d.%n", player.getCapacity());
     }
 
     private void printItems(List<Item> items) {

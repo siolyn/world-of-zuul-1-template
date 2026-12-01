@@ -8,6 +8,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Random;
 import java.util.Scanner;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,7 @@ class GameTest {
         String output = play("help\nquit\n");
 
         assertTrue(output.contains("Your command words are:"));
-        assertTrue(output.contains("go  quit  help  look  back  take  drop  items"));
+        assertTrue(output.contains("go  quit  help  look  back  take  drop  items  eat"));
     }
 
     @Test
@@ -113,11 +114,34 @@ class GameTest {
         assertTrue(output.contains("Use 'items' without an argument."));
     }
 
+    @Test
+    void magicCookieCanOnlyBeEatenOnceAfterPickingItUp() {
+        String output = play("""
+                eat
+                go west
+                look
+                eat cookie
+                take cookie
+                items
+                eat cookie
+                items
+                eat cookie
+                quit
+                """);
+
+        assertTrue(output.contains("Use 'eat cookie' to eat a magic cookie."));
+        assertTrue(output.contains("cookie (1): A magic cookie that increases carrying capacity"));
+        assertTrue(output.contains("Carried items (total weight: 1/10):"));
+        assertTrue(output.contains("You ate the magic cookie. Carrying capacity: 15."));
+        assertTrue(output.contains("Carried items (total weight: 0/15):"));
+        assertEquals(2, output.lines().filter(line -> line.contains("You are not carrying a cookie.")).count());
+    }
+
     private String play(String input) {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         try (Scanner reader = new Scanner(input);
              PrintStream output = new PrintStream(buffer, true, StandardCharsets.UTF_8)) {
-            new Game(reader, output).play();
+            new Game(reader, output, new Random(0)).play();
         }
         return buffer.toString(StandardCharsets.UTF_8);
     }

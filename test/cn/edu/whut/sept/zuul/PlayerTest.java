@@ -53,6 +53,23 @@ class PlayerTest {
     }
 
     @Test
+    void cookieIsConsumedAndRaisesCapacityForSubsequentPickups() {
+        Room room = new Room("in a cafe");
+        room.addItem(new Item(Player.COOKIE_NAME, "A magic cookie", 1));
+        room.addItem(new Item("toolbox", "A toolbox", 12));
+        Player player = new Player("Ada", room, 10);
+
+        assertFalse(player.eatCookie());
+        assertEquals(Player.TakeResult.TAKEN, player.take(Player.COOKIE_NAME));
+        assertEquals(Player.TakeResult.TOO_HEAVY, player.take("toolbox"));
+        assertTrue(player.eatCookie());
+        assertEquals(15, player.getCapacity());
+        assertEquals(0, player.getCarriedWeight());
+        assertFalse(player.eatCookie());
+        assertEquals(Player.TakeResult.TAKEN, player.take("toolbox"));
+    }
+
+    @Test
     void rejectsNameConflictsAndDropAllKeepsItemsThatCouldNotBeMoved() {
         Room start = new Room("at the entrance");
         Room destination = new Room("in the office");

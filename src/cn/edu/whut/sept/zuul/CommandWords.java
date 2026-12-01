@@ -21,6 +21,7 @@ public class CommandWords {
         HANDLERS.put("take", continuing(Game::take));
         HANDLERS.put("drop", continuing(Game::drop));
         HANDLERS.put("items", continuing(Game::showItems));
+        HANDLERS.put("eat", continuing(Game::eat));
     }
 
     /**

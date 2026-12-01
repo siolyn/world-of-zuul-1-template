@@ -11,8 +11,11 @@ import java.util.Objects;
  * 保存玩家的身份、当前位置、移动历史和随身物品。
  */
 public class Player {
+    static final String COOKIE_NAME = "cookie";
+    private static final int COOKIE_BONUS = 5;
+
     private final String name;
-    private final int capacity;
+    private int capacity;
     private final Deque<Room> visited = new ArrayDeque<>();
     private final Map<String, Item> inventory = new LinkedHashMap<>();
     private Room currentRoom;
@@ -126,6 +129,15 @@ public class Player {
             }
         }
         return dropped;
+    }
+
+    boolean eatCookie() {
+        if (inventory.remove(COOKIE_NAME) == null) {
+            return false;
+        }
+
+        capacity = (int) Math.min(Integer.MAX_VALUE, (long) capacity + COOKIE_BONUS);
+        return true;
     }
 
     enum TakeResult {
