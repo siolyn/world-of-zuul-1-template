@@ -1,8 +1,6 @@
 package cn.edu.whut.sept.zuul;
 
 import java.io.PrintStream;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
 import java.util.Scanner;
 
@@ -16,8 +14,7 @@ public class Game {
     private final CommandWords commands = new CommandWords();
     private final Parser parser;
     private final PrintStream output;
-    private final Deque<Room> visited = new ArrayDeque<>();
-    private Room currentRoom;
+    private final Player player;
 
     /**
      * 创建从标准输入读取命令并向标准输出写入的游戏。
@@ -29,7 +26,7 @@ public class Game {
     Game(Scanner input, PrintStream output) {
         this.output = output;
         parser = new Parser(input, output, commands);
-        currentRoom = createRooms();
+        player = new Player("Adventurer", createRooms(), 10);
     }
 
     /**
@@ -82,7 +79,7 @@ public class Game {
         output.println("World of Zuul is a new, incredibly boring adventure game.");
         output.println("Type 'help' if you need help.");
         output.println();
-        output.println(currentRoom.getLongDescription());
+        output.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -124,15 +121,12 @@ public class Game {
             return;
         }
 
-        Room nextRoom = currentRoom.getExit(command.getSecondWord());
-        if (nextRoom == null) {
+        if (!player.go(command.getSecondWord())) {
             output.println("There is no door!");
             return;
         }
 
-        visited.push(currentRoom);
-        currentRoom = nextRoom;
-        output.println(currentRoom.getLongDescription());
+        output.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -146,15 +140,12 @@ public class Game {
             return;
         }
 
-        Room previous = visited.poll();
-        if (previous == null) {
+        if (!player.back()) {
             output.println("There are no rooms to go back to.");
             return;
         }
 
-        // 回退消费一条历史记录，不把离开的房间重新放回栈。
-        currentRoom = previous;
-        output.println(currentRoom.getLongDescription());
+        output.println(player.getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -168,9 +159,82 @@ public class Game {
             return;
         }
 
-        output.println(currentRoom.getLongDescription());
+        output.println(player.getCurrentRoom().getLongDescription());
         output.println("Room items:");
-        printItems(currentRoom.getItems());
+        printItems(player.getCurrentRoom().getItems());
+    }
+
+    /**
+     * 从当前位置拾取指定物品，检查物品和可用负重。
+     *
+     * @param command 参数为物品名称的命令
+     */
+    void take(Command command) {
+        if (!command.hasSecondWord()) {
+            output.println("Take what?");
+            return;
+        }
+
+        String name = command.getSecondWord();
+        String message = switch (player.take(name)) {
+            case TAKEN -> "You took " + name + ".";
+            case NOT_IN_ROOM -> "There is no " + name + " here.";
+            case ALREADY_CARRIED -> "You already carry " + name + ".";
+            case TOO_HEAVY -> "You cannot carry " + name + ": weight limit exceeded.";
+        };
+        output.println(message);
+    }
+
+    /**
+     * 把一个指定物品或全部随身物品放入当前房间。
+     *
+     * @param command 参数为物品名称或 {@code all} 的命令
+     */
+    void drop(Command command) {
+        if (!command.hasSecondWord()) {
+            output.println("Drop what?");
+            return;
+        }
+
+        String name = command.getSecondWord();
+        if (name.equals("all")) {
+            int carried = player.getItems().size();
+            if (carried == 0) {
+                output.println("You are not carrying anything.");
+                return;
+            }
+
+            int dropped = player.dropAll();
+            output.printf("Dropped %d of %d carried item(s).%n", dropped, carried);
+            return;
+        }
+
+        String message = switch (player.drop(name)) {
+            case DROPPED -> "You dropped " + name + ".";
+            case NOT_CARRIED -> "You are not carrying " + name + ".";
+            case ALREADY_IN_ROOM -> "There is already a " + name + " here.";
+        };
+        output.println(message);
+    }
+
+    /**
+     * 显示房间与随身物品列表及各自的总重量。
+     *
+     * @param command 玩家输入的物品列表命令
+     */
+    void showItems(Command command) {
+        if (command.hasSecondWord()) {
+            output.println("Use 'items' without an argument.");
+            return;
+        }
+
+        List<Item> roomItems = player.getCurrentRoom().getItems();
+        long roomWeight = roomItems.stream().mapToLong(Item::weight).sum();
+        output.printf("Room items (total weight: %d):%n", roomWeight);
+        printItems(roomItems);
+        output.printf("Carried items (total weight: %d/%d):%n",
+                player.getCarriedWeight(), player.getCapacity());
+        printItems(player.getItems());
     }
 
     private void printItems(List<Item> items) {

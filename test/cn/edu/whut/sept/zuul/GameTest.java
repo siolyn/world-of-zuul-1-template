@@ -17,7 +17,7 @@ class GameTest {
         String output = play("help\nquit\n");
 
         assertTrue(output.contains("Your command words are:"));
-        assertTrue(output.contains("go  quit  help  look  back"));
+        assertTrue(output.contains("go  quit  help  look  back  take  drop  items"));
     }
 
     @Test
@@ -70,6 +70,47 @@ class GameTest {
         assertEquals(2, output.lines().filter(line -> line.contains("There are no rooms to go back to.")).count());
         assertTrue(output.contains("There is no door!"));
         assertTrue(output.contains("Use 'back' without an argument."));
+    }
+
+    @Test
+    void inventoryCommandsReportWeightAndTransferItems() {
+        String output = play("""
+                take map
+                go south
+                take toolbox
+                take cable
+                items
+                go north
+                go east
+                take book
+                drop toolbox
+                take book
+                items
+                drop all
+                items
+                quit
+                """);
+
+        assertTrue(output.contains("Carried items (total weight: 10/10):"));
+        assertTrue(output.contains("You cannot carry book: weight limit exceeded."));
+        assertTrue(output.contains("You dropped toolbox."));
+        assertTrue(output.contains("You took book."));
+        assertTrue(output.contains("Carried items (total weight: 7/10):"));
+        assertTrue(output.contains("Dropped 3 of 3 carried item(s)."));
+        assertTrue(output.contains("Room items (total weight: 14):"));
+        assertTrue(output.contains("Carried items (total weight: 0/10):"));
+    }
+
+    @Test
+    void inventoryCommandsHandleMissingArgumentsAndItems() {
+        String output = play("take\ntake book\ndrop\ndrop map\ndrop all\nitems now\nquit\n");
+
+        assertTrue(output.contains("Take what?"));
+        assertTrue(output.contains("There is no book here."));
+        assertTrue(output.contains("Drop what?"));
+        assertTrue(output.contains("You are not carrying map."));
+        assertTrue(output.contains("You are not carrying anything."));
+        assertTrue(output.contains("Use 'items' without an argument."));
     }
 
     private String play(String input) {

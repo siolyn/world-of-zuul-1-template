@@ -18,6 +18,9 @@ public class CommandWords {
         HANDLERS.put("help", continuing(Game::printHelp));
         HANDLERS.put("look", continuing(Game::look));
         HANDLERS.put("back", continuing(Game::back));
+        HANDLERS.put("take", continuing(Game::take));
+        HANDLERS.put("drop", continuing(Game::drop));
+        HANDLERS.put("items", continuing(Game::showItems));
     }
 
     /**
