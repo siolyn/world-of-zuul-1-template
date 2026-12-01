@@ -143,6 +143,6 @@ class GameTest {
              PrintStream output = new PrintStream(buffer, true, StandardCharsets.UTF_8)) {
             new Game(reader, output, new Random(0)).play();
         }
-        return buffer.toString(StandardCharsets.UTF_8);
+        return buffer.toString(StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 }

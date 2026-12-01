@@ -61,3 +61,34 @@
 1. 以UML图表示的样例工程软件结构；
 2. 在所有源代码文件中完成源代码标注和扩充，并通过git提交到代码库；；
 3. 每位同学在项目根目录下创建一个名称为REPORT.md的文件（与README.md文件同级），以markdown语法格式编写本实训任务的报告，主要包含样例工程的代码结构分析（可以用UML类图及文字进行说明），以及自己改进的功能实现说明；
+
+## 运行与测试
+
+在项目根目录用 JDK 17 和 Maven 构建并运行游戏。
+
+```bash
+mvn clean verify
+java -jar target/world-of-zuul-1.0.0.jar
+```
+
+开局位于校门。输入 `help` 查看命令，或依次输入 `look`、`take map`、`go south`、`items`、`back` 和 `quit` 试运行。
+
+| 命令 | 用途 |
+| --- | --- |
+| `go <direction>` | 沿当前房间的出口移动 |
+| `look` | 查看当前位置、出口和物品 |
+| `back` | 回到上一个房间，可连续使用 |
+| `take <item>` | 在负重范围内拾取物品 |
+| `drop <item>`、`drop all` | 将一件或全部随身物品放入当前房间 |
+| `items` | 查看房间与随身物品及总重量 |
+| `eat cookie` | 消耗已拾取的魔法饼干并增加负重上限 |
+| `help`、`quit` | 查看命令、结束游戏 |
+
+以下命令会检查并生成 Javadoc。
+
+```bash
+javadoc -quiet -Werror -encoding UTF-8 -Xdoclint:all \
+  -d target/javadoc src/cn/edu/whut/sept/zuul/*.java
+```
+
+类图、改进说明和测试结果见 [REPORT.md](REPORT.md)。

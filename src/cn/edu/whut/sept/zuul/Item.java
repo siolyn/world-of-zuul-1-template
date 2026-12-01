@@ -13,7 +13,7 @@ public record Item(String name, String description, int weight) {
     /**
      * 创建并验证物品。
      *
-     * @param name 由字母开头的小写命令词，可包含数字和连字符
+     * @param name 由字母开头的小写命令词，可包含数字和连字符，{@code all} 为保留词
      * @param description 物品描述
      * @param weight 物品的非负重量
      * @throws IllegalArgumentException 命令词格式不合法或重量为负数
